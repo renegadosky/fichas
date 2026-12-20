@@ -1,1 +1,28 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Ficha de RPG</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Campanha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage"></div>
+    <div id="screen" class="on"></div>
+  </div>
+  <button id="masterbtn" title="Painel do mestre (abrir/fechar)" style="display:none"><span style="font-size:18px">🛠</span></button>
+  <div id="syncbadge" data-s="ok" style="display:none">Salvo</div>
+  <div id="rotate">GIRE O APARELHO<br><small>este site é feito para tela deitada</small></div>
+  <script src="config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/gacha.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/master.js"></script>
+</body>
+</html>

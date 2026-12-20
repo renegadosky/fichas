@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 810" preserveAspectRatio="xMidYMid slice">
+<defs>
+<radialGradient id="v" cx="50%" cy="45%" r="75%"><stop offset="45%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".85"/></radialGradient>
+<pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#2c1d11" stroke-width="1.5"/></pattern>
+<pattern id="rib" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="4" fill="#33221400"/><path d="M0 5H10" stroke="#3a2715" stroke-width="3"/></pattern>
+</defs>
+<rect width="1800" height="810" fill="#0d0807"/>
+<rect width="1800" height="810" fill="url(#grid)" opacity=".55"/>
+<!-- engrenagem grande esquerda -->
+<g transform="translate(250 300)" fill="none" stroke="#3b2816">
+ <circle r="215" stroke-width="30" stroke-dasharray="26 18"/><circle r="190" stroke-width="10" stroke="#2f2012"/>
+ <circle r="150" stroke-width="5"/><circle r="105" stroke-width="5"/><circle r="60" stroke-width="5"/>
+ <path d="M-150 0H150M0-150V150M-106-106L106 106M106-106L-106 106" stroke-width="4"/>
+ <circle r="22" fill="#2a1a0e" stroke-width="6"/>
+</g>
+<!-- ventilação inferior esquerda -->
+<g fill="#25180e" stroke="#3c2918" stroke-width="3">
+ <rect x="40" y="520" width="80" height="44" rx="3"/><rect x="140" y="520" width="80" height="44" rx="3"/><rect x="240" y="520" width="80" height="44" rx="3"/><rect x="340" y="520" width="80" height="44" rx="3"/>
+ <rect x="40" y="580" width="80" height="44" rx="3"/><rect x="140" y="580" width="80" height="44" rx="3"/><rect x="240" y="580" width="80" height="44" rx="3"/>
+</g>
+<g fill="none" stroke="#4a3220" stroke-width="5"><circle cx="330" cy="705" r="60"/><circle cx="330" cy="705" r="44" stroke-width="2"/><circle cx="500" cy="715" r="52"/><path d="M330 705L345 670M500 715L490 680" stroke="#7a2a1a" stroke-width="4"/></g>
+<!-- tubos verticais -->
+<g fill="#21160d" stroke="#3a2716" stroke-width="3"><rect x="470" y="0" width="34" height="640"/><rect x="520" y="0" width="14" height="640"/></g>
+<g stroke="#4d3520" stroke-width="6"><path d="M466 120h42M466 300h42M466 480h42M466 580h42"/></g>
+<!-- painel de costelas à direita -->
+<rect x="1690" y="170" width="90" height="360" rx="8" fill="#1b110a" stroke="#3a2716" stroke-width="4"/>
+<rect x="1700" y="184" width="70" height="332" fill="url(#rib)"/>
+<rect x="30" y="80" width="150" height="110" rx="8" fill="#1b110a" stroke="#3a2716" stroke-width="4"/>
+<rect x="44" y="96" width="122" height="78" fill="url(#rib)"/>
+<!-- papéis espalhados -->
+<g fill="#1a1411" stroke="#2c231c" stroke-width="2" opacity=".9">
+ <rect x="1000" y="610" width="260" height="170" transform="rotate(-6 1130 700)"/><rect x="1080" y="630" width="240" height="160" transform="rotate(5 1200 710)"/>
+ <rect x="560" y="-30" width="240" height="140" transform="rotate(8 680 40)"/><rect x="1300" y="-20" width="260" height="130" transform="rotate(-5 1430 45)"/>
+</g>
+<g stroke="#2c231c" stroke-width="3" opacity=".7"><path d="M1040 660h170M1040 685h150M1040 710h120M1130 660h0"/></g>
+<rect width="1800" height="810" fill="url(#v)"/>
+</svg>
