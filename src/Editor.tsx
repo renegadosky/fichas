@@ -63,5 +63,5 @@ export function Editor({ rec, mode, gmItems, onBack, onCampaign }: { rec:Rec; mo
     {mode==='gm' && <div className="info">Você está editando a ficha de um jogador como mestre.</div>}
     {ro && <div className="info">Somente leitura — você está vendo a ficha de outro jogador.</div>}
     {conflict && <div className="warn">Esta ficha foi alterada por outra pessoa enquanto você editava. <button onClick={reload}>Carregar versão mais recente (descarta minhas alterações pendentes)</button></div>}
-    <SheetView s={s} setS={change} ro={ro} gmItems={ro?undefined:gmItems}/>{!ro&&<div className="st">{status}</div>}</div>
+    <SheetView s={s} setS={change} ro={ro} gmItems={ro?undefined:gmItems} campaignId={cid}/>{!ro&&<div className="st">{status}</div>}</div>
 }
