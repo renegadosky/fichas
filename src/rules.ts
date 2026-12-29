@@ -1,4 +1,5 @@
 // ÚNICO lugar com as fórmulas do sistema.
+import type { GmItemData, ShopData } from './db'
 export const ATTRS = ['FOR','AGI','MEN','CAR','VIT'] as const
 export type Attr = typeof ATTRS[number]
 export const ATTR_NAMES: Record<Attr,string> = { FOR:'Força', AGI:'Agilidade', MEN:'Mente', CAR:'Carisma', VIT:'Vitalidade' }
@@ -63,7 +64,7 @@ export const CATALOG: readonly (readonly [string,string,number,number,string,num
 ['Pique de Ferro', 'Perfuração', 5, 32, '1d10+1 (estocada)'],
 ]
 export type Equip = { id:string; nome:string; tipo:string; espacos:number; dur:number; durMax:number; dano:string; bloqueio:number; mana:number; equipado:boolean
-  atq?:'FOR'|'AGI'; pericia?:string; bonus?:number; bAttr?:AttrMap }  // bAttr = bônus de atributo enquanto equipado e não quebrado; atq = atributo do ataque/dano; pericia = id da perícia usada; bonus = acessório
+  atq?:'FOR'|'AGI'; pericia?:string; bonus?:number; bAttr?:AttrMap; pa?:number }  // pa = penetração de armadura: quanto da defesa do alvo a arma ignora  // bAttr = bônus de atributo enquanto equipado e não quebrado; atq = atributo do ataque/dano; pericia = id da perícia usada; bonus = acessório
 export type Row = { id:string; [k:string]: any }
 export type Sheet = {
   nome:string; jogador?:string; idade:number|null; classe:string; raca?:string; foto?:string; nivel:number; xp:number; attrs:Record<Attr,number>
@@ -90,7 +91,7 @@ export const pontos = (s:Sheet) => { const total = POINTS_PER_LEVEL*s.nivel; con
 // Perícias fixas: aparecem em toda ficha, não podem ser renomeadas nem removidas (o atributo e o bônus continuam editáveis).
 const SK = (id:string, nome:string, attr:string):Row => ({ id:'base-'+id, nome, attr, base:true })
 export const BASE_SKILLS: Row[] = [
-  SK('reflexo','Reflexo','AGI'), SK('iniciativa','Iniciativa','AGI'), SK('botanica','Botânica','MEN'), SK('pontaria','Pontaria',''), SK('vontade','Vontade',''),
+  SK('reflexo','Reflexo','AGI'), SK('iniciativa','Iniciativa','AGI'), SK('botanica','Botânica','MEN'), SK('pontaria','Pontaria','AGI'), SK('vontade','Vontade','MEN'),
   SK('acrobacia','Acrobacia','AGI'), SK('atletismo','Atletismo','FOR'), SK('crime','Crime','AGI'), SK('enganacao','Enganação','CAR'),
   SK('furtividade','Furtividade','AGI'), SK('intimidacao','Intimidação','CAR'), SK('intuicao','Intuição','CAR'), SK('investigacao','Investigação','MEN'),
   SK('luta','Luta','FOR'), SK('medicina','Medicina','MEN'), SK('percepcao','Percepção','MEN'), SK('persuasao','Persuasão','CAR'),
@@ -281,4 +282,24 @@ export function castHab(s:Sheet, id:string): Outcome {
   const notes = [`${nome} usada${costText(c) ? ` — gasto: ${costText(c)}` : ''}`]
   if (hasFx(h.fx)) { const r = applyFx(next, nome, h.fx); next = { ...next, pv:r.pv, mana:r.mana, aura:r.aura, efeitos:r.efeitos }; notes.push(...r.notes) }
   return { sheet: normalize(next), notes }
+}
+
+// ===================== ITENS DO MESTRE E LOJA =====================
+// Coloca na ficha uma cópia de um item modelo (do mestre ou da loja): equipamento, habilidade ou item comum.
+export function addFromTemplate(s:Sheet, g:GmItemData): Sheet {
+  if (g.cat==='equip') return { ...s, equip:[...s.equip,{ id:newId(), nome:g.nome, tipo:g.tipo??'', espacos:g.espacos??0, dur:g.dur??0, durMax:g.durMax??g.dur??0, dano:g.dano??'', bloqueio:g.bloqueio??0, mana:g.mana??0, equipado:false, ...(g.atq?{atq:g.atq}:{}), ...(g.bonus?{bonus:g.bonus}:{}), ...(g.bAttr?{bAttr:g.bAttr}:{}), ...(g.pa?{pa:g.pa}:{}) }] }
+  if (g.cat==='hab') return { ...s, habs:[...s.habs,{ id:newId(), nome:g.nome, custo:g.custo??'', desc:g.desc??'', ...(g.cMana?{cMana:g.cMana}:{}), ...(g.cAura?{cAura:g.cAura}:{}), ...(g.cPv?{cPv:g.cPv}:{}), ...(g.fx?{fx:g.fx}:{}) }] }
+  return { ...s, inv:[...s.inv,{ id:newId(), nome:g.nome, qtd:g.qtd??1, desc:g.desc??'', ...(g.fx?{fx:g.fx}:{}) }] }
+}
+// Item do livro em formato de modelo (para colocar na loja e editar).
+export function catalogItem(i:number): GmItemData {
+  const c = CATALOG[i]
+  return { cat:'equip', nome:c[0], tipo:c[1], espacos:c[2], dur:c[3], durMax:c[3], dano:c[4], bloqueio:c[5] ?? Number(/\+(\d+)\s*defesa/i.exec(c[4])?.[1] ?? 0), mana:c[6]??0 }
+}
+// Comprar na loja: paga com a moeda do preço (sem troco entre moedas) e recebe uma cópia do item.
+export function buyItem(s:Sheet, g:ShopData): Outcome {
+  const preco = Math.max(0, Math.trunc(g.preco || 0)), tem = s.moedas[g.moeda] ?? 0
+  if (tem < preco) return { notes:[], error:`${g.nome}: faltam ${preco-tem} de ${g.moeda}.` }
+  const next = addFromTemplate({ ...s, moedas:{ ...s.moedas, [g.moeda]:tem-preco } }, g)
+  return { sheet: normalize(next), notes:[`Comprou ${g.nome}${preco?` por ${preco} ${g.moeda}`:' (grátis)'}`] }
 }
