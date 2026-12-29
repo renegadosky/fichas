@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { MAX_LEVEL, XP_THRESHOLDS, emptySheet, derive, normalize, levelInfo, pontos, parseDice, skillBonus, skillDice, skillLabel, diceCount, attackInfo, CATALOG, mergeSkills, bestRoll, parseDamage, DEF_BASE, isBroken, BASE_SKILLS, effAttrs, advanceTurn, consumeItem, castHab, habCost, parseCost, rollDur, fxText, cleanFx, hasFx, type Equip } from './rules'
+import { MAX_LEVEL, XP_THRESHOLDS, emptySheet, derive, normalize, levelInfo, pontos, parseDice, skillBonus, skillDice, skillLabel, diceCount, attackInfo, CATALOG, mergeSkills, bestRoll, parseDamage, buyItem, DEF_BASE, isBroken, BASE_SKILLS, effAttrs, advanceTurn, consumeItem, castHab, habCost, parseCost, rollDur, fxText, cleanFx, hasFx, type Equip } from './rules'
 const shield = (b:number, dur=5):Equip => ({id:'1',nome:'E',tipo:'',espacos:1,dur,durMax:5,dano:'',bloqueio:b,mana:0,equipado:true})
 const base = () => { const s = emptySheet(); s.attrs = {FOR:0,AGI:0,MEN:0,CAR:0,VIT:0}; return s }
 describe('fórmulas', () => {
@@ -92,4 +92,18 @@ describe('fórmulas', () => {
     expect(parseDamage('1d6+2')).toEqual({n:1,f:6,mod:2}); expect(parseDamage('2')).toEqual({n:0,f:0,mod:2}); expect(parseDamage(' +3 ')).toEqual({n:0,f:0,mod:3})
     expect(parseDamage('+2 defesa')).toBe(null); expect(parseDamage('')).toBe(null); expect(parseDamage(undefined)).toBe(null) })
   it('teste com vários d20 vale o maior dado, não a soma', () => { expect(bestRoll([14,7])).toBe(14); expect(bestRoll([3])).toBe(3); expect(bestRoll([9,20,1])).toBe(20); expect(bestRoll([])).toBe(0) })
+})
+describe('loja, PA e perícias', () => {
+  it('Pontaria usa AGI e Vontade usa MEN, inclusive em ficha antiga sem atributo', () => {
+    const s=emptySheet(); s.pericias=[{id:'base-pontaria',nome:'Pontaria',attr:'',bonus:2,base:true},{id:'base-vontade',nome:'Vontade',attr:'',bonus:0,base:true}]
+    s.attrs.AGI=10; s.attrs.MEN=20; const n=normalize(s)
+    const p=n.pericias.find(x=>x.id==='base-pontaria')!, v=n.pericias.find(x=>x.id==='base-vontade')!
+    expect([p.attr,v.attr]).toEqual(['AGI','MEN']); expect(skillLabel(n,p)).toBe('2d20+2'); expect(skillLabel(n,v)).toBe('3d20') })
+  it('comprar desconta a moeda certa e entrega o item com PA', () => {
+    const s=emptySheet(); s.moedas.Prata=10
+    const r=buyItem(s,{cat:'equip',nome:'Adaga',dano:'1d4',pa:3,preco:4,moeda:'Prata'})
+    expect(r.sheet!.moedas.Prata).toBe(6); expect(r.sheet!.equip[0]).toMatchObject({nome:'Adaga',pa:3,equipado:false}); expect(s.moedas.Prata).toBe(10) })
+  it('sem dinheiro não compra; não troca uma moeda por outra', () => {
+    const s=emptySheet(); s.moedas.Ouro=50; const r=buyItem(s,{cat:'item',nome:'Poção',preco:1,moeda:'Prata'})
+    expect(r.sheet).toBeUndefined(); expect(r.error).toContain('faltam 1 de Prata') })
 })
